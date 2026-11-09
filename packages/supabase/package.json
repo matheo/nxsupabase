@@ -1,6 +1,6 @@
 {
   "name": "@matheo/supabase",
-  "version": "24.0.0",
+  "version": "24.0.1",
   "description": "Nx plugin for Supabase - Automated migrations, type generation, and local dev setup for Nx monorepos",
   "license": "MIT",
   "repository": {

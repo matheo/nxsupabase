@@ -32,19 +32,46 @@ export async function getDockerVersion(): Promise<string | null> {
 }
 
 /**
- * Check if Supabase containers are running for a specific directory
+ * Read `supabase status` as JSON. The CLI prints JSON when stdout is not a TTY (CLI 3.x), so parsing
+ * the human-readable table ("API URL: ...") fails; `-o json` gives the same shape on every version.
+ * Keys are lower-cased (`API_URL` -> `api_url`) and empty values dropped. Null when not running.
  */
-export async function isSupabaseRunning(cwd: string): Promise<boolean> {
+async function readSupabaseStatus(
+  cwd: string
+): Promise<Record<string, string> | null> {
   try {
-    const { stdout } = await execAsync('npx supabase status', {
+    const { stdout } = await execAsync('npx supabase status -o json', {
       cwd,
       timeout: 10000,
     });
-    // If status returns successfully and contains API URL, it's running
-    return stdout.includes('API URL:');
+
+    const start = stdout.indexOf('{');
+    if (start < 0) {
+      return null;
+    }
+
+    const parsed: Record<string, unknown> = JSON.parse(
+      stdout.slice(start, stdout.lastIndexOf('}') + 1)
+    );
+    const status: Record<string, string> = {};
+
+    for (const [key, value] of Object.entries(parsed)) {
+      if (value !== null && value !== undefined && value !== '') {
+        status[key.toLowerCase()] = String(value);
+      }
+    }
+
+    return status.api_url ? status : null;
   } catch {
-    return false;
+    return null;
   }
+}
+
+/**
+ * Check if Supabase containers are running for a specific directory
+ */
+export async function isSupabaseRunning(cwd: string): Promise<boolean> {
+  return (await readSupabaseStatus(cwd)) !== null;
 }
 
 /**
@@ -53,27 +80,7 @@ export async function isSupabaseRunning(cwd: string): Promise<boolean> {
 export async function getSupabaseStatus(
   cwd: string
 ): Promise<Record<string, string> | null> {
-  try {
-    const { stdout } = await execAsync('npx supabase status', {
-      cwd,
-      timeout: 10000,
-    });
-
-    const status: Record<string, string> = {};
-    const lines = stdout.split('\n');
-
-    for (const line of lines) {
-      const match = line.match(/^\s*(.+?):\s+(.+)$/);
-      if (match) {
-        const key = match[1].trim().toLowerCase().replace(/\s+/g, '_');
-        status[key] = match[2].trim();
-      }
-    }
-
-    return Object.keys(status).length > 0 ? status : null;
-  } catch {
-    return null;
-  }
+  return readSupabaseStatus(cwd);
 }
 
 /**
