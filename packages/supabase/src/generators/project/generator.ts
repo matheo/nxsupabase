@@ -147,7 +147,7 @@ function logSuccess(projectName: string, ports: PortConfig): void {
   logger.info(`  Database:  postgresql://postgres:postgres@127.0.0.1:${ports.dbPort}/postgres`);
   logger.info(`  API:       http://127.0.0.1:${ports.apiPort}`);
   logger.info(`  Studio:    http://127.0.0.1:${ports.studioPort}`);
-  logger.info(`  Inbucket:  http://127.0.0.1:${ports.inbucketPort}`);
+  logger.info(`  Mailpit:   http://127.0.0.1:${ports.inbucketPort}`);
   logger.info('');
   logger.info('Available commands:');
   logger.info(`  nx run ${projectName}:supabase-start     # Start local Supabase`);

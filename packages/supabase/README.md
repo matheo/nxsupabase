@@ -322,7 +322,7 @@ nx run my-app:supabase-status
 - API URL
 - GraphQL URL
 - Studio URL
-- Inbucket URL
+- Mailpit URL
 - JWT secret
 - anon key
 - service_role key

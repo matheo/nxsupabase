@@ -16,7 +16,7 @@
     "excludeServices": {
       "type": "array",
       "items": { "type": "string" },
-      "description": "Services to exclude from starting (e.g., inbucket, imgproxy)"
+      "description": "Services to exclude from starting (e.g., mailpit, imgproxy)"
     },
     "debug": {
       "type": "boolean",
