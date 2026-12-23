@@ -28,7 +28,7 @@ enabled = true
 port = 55143
 api_url = "http://127.0.0.1"
 
-[inbucket]
+[local_smtp]
 enabled = true
 port = 55144
 
@@ -47,12 +47,12 @@ enable_signup = true
 enable_manual_linking = false
 
 [auth.email]
-enable_signup = true
+enabled = true
 double_confirm_changes = true
 enable_confirmations = false
 
 [auth.sms]
-enable_signup = true
+enabled = true
 enable_confirmations = false
 
 [auth.sms.twilio]
